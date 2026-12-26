@@ -4,112 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hyperfn — your hardware, rewritten</title>
-<meta name="description" content="hyperfn rewrites every hardware identifier Windows exposes — SMBIOS, disk serials, volume serial, MAC, registry IDs — from one signed license key.">
+<meta name="description" content="hyperfn rewrites every hardware identifier Windows exposes — SMBIOS, disk serials, volume serial, MAC, registry IDs — from one signed license key. Pay in SOL, key minted automatically.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #0B0E13;
-    --panel: #121821;
-    --panel2: #19212C;
-    --line: #242E3C;
-    --text: #E9EEF4;
-    --muted: #7B8999;
+    --ink: #07090D;
+    --ink2: #0B0F15;
+    --panel: #0F141B;
+    --panel2: #161E29;
+    --line: #1F2A38;
+    --line2: #2A3748;
+    --text: #EEF2F7;
+    --muted: #7C8A9B;
     --dim: #4A5766;
     --ember: #FF7A1A;
-    --ember2: #FFB347;
+    --ember2: #FFC15E;
     --ok: #3DDC97;
+    --err: #FF4D5E;
     --display: 'Archivo', system-ui, sans-serif;
     --mono: 'IBM Plex Mono', ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0;
-    background: var(--ink);
-    color: var(--text);
-    font-family: var(--display);
-    font-size: 17px;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
+    margin: 0; background: var(--ink); color: var(--text);
+    font-family: var(--display); font-size: 17px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(900px 500px at 78% -5%, rgba(255,122,26,.16), transparent 60%),
+      radial-gradient(700px 500px at 0% 30%, rgba(61,220,151,.05), transparent 60%);
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
   }
   a { color: inherit; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: var(--mono); }
 
   /* nav */
-  nav {
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(11, 14, 19, 0.86);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-  }
+  nav { position: sticky; top: 0; z-index: 30; background: rgba(7,9,13,.78); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
   .nav-in { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-  .wordmark { font-weight: 800; font-size: 22px; letter-spacing: -0.03em; text-decoration: none; }
+  .wordmark { font-weight: 900; font-size: 22px; letter-spacing: -0.04em; text-decoration: none; }
   .wordmark span { color: var(--ember); }
-  .nav-links { display: flex; gap: 28px; align-items: center; }
-  .nav-links a { text-decoration: none; color: var(--muted); font-size: 15px; font-weight: 500; }
+  .nav-links { display: flex; gap: 26px; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 15px; font-weight: 500; transition: color .15s; }
   .nav-links a:hover { color: var(--text); }
   .btn {
-    display: inline-flex; align-items: center; justify-content: center;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     height: 46px; padding: 0 22px; border-radius: 10px;
-    font-weight: 700; font-size: 15px; text-decoration: none;
-    background: linear-gradient(90deg, var(--ember), var(--ember2));
-    color: #1A0E04; border: 0; cursor: pointer;
-    transition: transform .15s ease, filter .15s ease;
+    font-weight: 700; font-size: 15px; text-decoration: none; font-family: var(--display);
+    background: linear-gradient(90deg, var(--ember), var(--ember2)); color: #1A0E04; border: 0; cursor: pointer;
+    transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+    box-shadow: 0 8px 30px rgba(255,122,26,.25);
   }
-  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  .btn.ghost {
-    background: transparent; color: var(--text);
-    border: 1px solid var(--line);
-  }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 12px 40px rgba(255,122,26,.35); }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line2); box-shadow: none; }
   .btn.ghost:hover { border-color: var(--ember); }
   .btn.small { height: 38px; padding: 0 16px; font-size: 14px; }
+  .btn.wide { width: 100%; }
 
   /* hero */
-  header.hero { padding: 96px 0 72px; }
+  header.hero { padding: 92px 0 84px; }
   .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
-  h1 {
-    font-size: clamp(44px, 6.2vw, 76px);
-    line-height: 0.98; letter-spacing: -0.035em;
-    font-weight: 800; margin: 0 0 24px;
-  }
+  h1 { font-size: clamp(46px, 6.4vw, 82px); line-height: 0.95; letter-spacing: -0.04em; font-weight: 900; margin: 0 0 26px; }
   h1 em { font-style: normal; color: var(--ember); }
   .lede { font-size: 19px; color: var(--muted); max-width: 46ch; margin: 0 0 34px; }
   .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
-  .hero-note { margin-top: 22px; font-size: 13px; color: var(--dim); }
+  .hero-stats { display: flex; gap: 34px; margin-top: 38px; }
+  .hero-stats div { border-left: 2px solid var(--line2); padding-left: 14px; }
+  .hero-stats b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-stats span { font-size: 13px; color: var(--muted); }
 
   /* readout */
-  .readout {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 22px 22px 18px;
-    box-shadow: 0 30px 80px rgba(0,0,0,.45);
-  }
-  .readout-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .readout { position: relative; background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line2); border-radius: 18px; padding: 22px 22px 16px; box-shadow: 0 40px 100px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04); overflow: hidden; }
+  .readout::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--ember), transparent); opacity: .7; }
+  .readout-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .readout-title { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .pill {
-    font-family: var(--mono); font-size: 11px; font-weight: 600;
-    color: var(--ok); border: 1px solid rgba(61,220,151,.35);
-    background: rgba(61,220,151,.08); border-radius: 999px; padding: 3px 10px;
-  }
-  .row {
-    display: grid; grid-template-columns: 118px 1fr; gap: 12px;
-    padding: 9px 0; border-top: 1px solid var(--line);
-    align-items: baseline;
-  }
+  .pill { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--ok); border: 1px solid rgba(61,220,151,.35); background: rgba(61,220,151,.08); border-radius: 999px; padding: 3px 10px; }
+  .row { display: grid; grid-template-columns: 118px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); align-items: baseline; }
   .row:first-of-type { border-top: 0; }
   .row .k { font-size: 12px; color: var(--muted); font-weight: 500; }
   .row .v { font-family: var(--mono); font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .v.hot { color: var(--ember2); }
 
   /* sections */
-  section { padding: 84px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 16px; font-weight: 800; }
-  .sub { color: var(--muted); max-width: 58ch; margin: 0 0 40px; font-size: 18px; }
+  section { padding: 88px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(32px, 3.8vw, 48px); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 16px; font-weight: 900; }
+  .sub { color: var(--muted); max-width: 58ch; margin: 0 0 42px; font-size: 18px; }
 
-  /* identifier table */
+  /* ids */
   .ids { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; }
   .id-row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
   .id-row .name { font-weight: 600; font-size: 15px; }
@@ -117,20 +108,44 @@
 
   /* tiers */
   .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .tier { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 30px; }
-  .tier.kernel { border-color: rgba(255,122,26,.45); background: linear-gradient(180deg, rgba(255,122,26,.07), var(--panel) 40%); }
-  .tier h3 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .tier { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 32px; }
+  .tier.kernel { border-color: rgba(255,122,26,.45); background: linear-gradient(180deg, rgba(255,122,26,.08), var(--panel) 45%); }
+  .tier h3 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.02em; }
   .tier .tag { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 18px; }
   .tier.kernel .tag { color: var(--ember2); }
-  .tier ul { list-style: none; padding: 0; margin: 0 0 22px; }
+  .tier ul { list-style: none; padding: 0; margin: 0; }
   .tier li { padding: 9px 0 9px 26px; position: relative; border-top: 1px solid var(--line); font-size: 15px; }
   .tier li:first-child { border-top: 0; }
   .tier li::before { content: ''; position: absolute; left: 2px; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
   .tier li.no { color: var(--dim); }
   .tier li.no::before { background: var(--dim); }
 
+  /* pricing */
+  .tier-toggle { display: inline-flex; background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; padding: 4px; margin-bottom: 28px; }
+  .tier-toggle button { background: transparent; border: 0; color: var(--muted); font-family: var(--display); font-weight: 700; font-size: 15px; padding: 10px 22px; border-radius: 9px; cursor: pointer; transition: all .15s; }
+  .tier-toggle button.on { background: linear-gradient(90deg, var(--ember), var(--ember2)); color: #1A0E04; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .plan { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; }
+  .plan:hover { border-color: var(--line2); transform: translateY(-2px); }
+  .plan.featured { border-color: rgba(255,122,26,.5); background: linear-gradient(180deg, rgba(255,122,26,.07), var(--panel) 50%); }
+  .plan .dur { font-size: 15px; color: var(--muted); font-weight: 600; }
+  .plan .price { font-size: 38px; font-weight: 900; letter-spacing: -0.03em; margin: 8px 0 2px; }
+  .plan .price small { font-size: 16px; font-weight: 700; color: var(--ember2); margin-left: 4px; }
+  .plan .fiat { font-size: 13px; color: var(--dim); margin-bottom: 18px; }
+  .plan .btn { margin-top: auto; }
+  .plan .badge { position: absolute; top: 18px; right: 18px; font-family: var(--mono); font-size: 11px; color: var(--ember2); border: 1px solid rgba(255,194,94,.35); border-radius: 999px; padding: 2px 9px; }
+  .pay-note { margin-top: 22px; color: var(--dim); font-size: 14px; }
+
+  /* phantom guide */
+  .guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .gstep { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+  .gstep .n { font-family: var(--mono); font-size: 13px; color: var(--ember); font-weight: 600; }
+  .gstep h4 { margin: 10px 0 8px; font-size: 19px; letter-spacing: -0.01em; }
+  .gstep p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .gstep a { color: var(--ember2); }
+
   /* steps */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; counter-reset: step; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
   .step { border-top: 2px solid var(--line); padding-top: 18px; }
   .step .n { font-family: var(--mono); font-size: 13px; color: var(--ember); font-weight: 600; }
   .step h4 { margin: 8px 0 6px; font-size: 18px; letter-spacing: -0.01em; }
@@ -139,11 +154,7 @@
   /* license */
   .license-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
   .license-grid p { color: var(--muted); }
-  .keybox {
-    font-family: var(--mono); font-size: 13px; color: var(--ember2);
-    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-    padding: 18px 20px; word-break: break-all; line-height: 1.7;
-  }
+  .keybox { font-family: var(--mono); font-size: 13px; color: var(--ember2); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; word-break: break-all; line-height: 1.7; }
 
   /* faq */
   details { border-top: 1px solid var(--line); padding: 18px 0; }
@@ -157,12 +168,43 @@
   footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--dim); font-size: 13px; }
   .foot-in { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 
+  /* checkout */
+  .checkout { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4,6,9,.78); backdrop-filter: blur(8px); }
+  .checkout[hidden] { display: none; }
+  .co-panel { position: relative; width: min(560px, 100%); max-height: 92vh; overflow: auto; background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line2); border-radius: 20px; padding: 30px; box-shadow: 0 50px 140px rgba(0,0,0,.7); }
+  .co-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line2); background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1; }
+  .co-close:hover { color: var(--text); border-color: var(--ember); }
+  .co-kicker { font-family: var(--mono); font-size: 12px; color: var(--ember2); margin-bottom: 6px; }
+  .co-title { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; margin: 0 0 6px; }
+  .co-sub { color: var(--muted); font-size: 14.5px; margin: 0 0 22px; }
+  .co-label { font-size: 13px; color: var(--muted); font-weight: 600; margin: 18px 0 8px; }
+  .co-input { width: 100%; height: 50px; border-radius: 11px; border: 1px solid var(--line2); background: var(--ink2); color: var(--text); font-family: var(--mono); font-size: 16px; padding: 0 16px; outline: none; }
+  .co-input:focus { border-color: var(--ember); }
+  .co-hint { font-size: 12.5px; color: var(--dim); margin-top: 8px; }
+  .co-err { color: var(--err); font-size: 13.5px; margin-top: 10px; min-height: 18px; }
+  .co-box { background: var(--ink2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 12px; }
+  .co-line { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 7px 0; }
+  .co-line .k { color: var(--muted); font-size: 13px; }
+  .co-line .v { font-family: var(--mono); font-size: 13.5px; word-break: break-all; text-align: right; }
+  .co-copy { background: transparent; border: 1px solid var(--line2); color: var(--muted); border-radius: 7px; font-size: 11px; padding: 3px 8px; cursor: pointer; font-family: var(--mono); margin-left: 8px; }
+  .co-copy:hover { color: var(--text); border-color: var(--ember); }
+  .co-qr { display: flex; justify-content: center; margin: 16px 0 4px; }
+  .co-qr img { width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 8px; }
+  .co-status { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ember); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+  .co-key { font-family: var(--mono); font-size: 13px; color: var(--ember2); background: var(--ink2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; word-break: break-all; line-height: 1.7; margin-top: 12px; }
+  .co-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .co-actions .btn { flex: 1; }
+
   @media (max-width: 900px) {
     .hero-grid, .tiers, .license-grid { grid-template-columns: 1fr; }
-    .steps { grid-template-columns: 1fr 1fr; }
+    .steps, .guide { grid-template-columns: 1fr 1fr; }
+    .plans { grid-template-columns: 1fr; }
     .ids { grid-template-columns: 1fr; }
     .nav-links a:not(.btn) { display: none; }
     header.hero { padding: 56px 0 40px; }
+    .hero-stats { gap: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -178,9 +220,10 @@
     <div class="nav-links">
       <a href="#rewrites">What it rewrites</a>
       <a href="#tiers">Tiers</a>
-      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#phantom">Pay with Phantom</a>
       <a href="#faq">FAQ</a>
-      <a class="btn small" href="#download">Download</a>
+      <a class="btn small" href="#pricing">Get a key</a>
     </div>
   </div>
 </nav>
@@ -191,10 +234,14 @@
       <h1>Your hardware,<br><em>rewritten.</em></h1>
       <p class="lede">hyperfn replaces every identifier Windows hands out — firmware table, disk serials, volume serial, MAC, registry IDs — from one signed key. No reinstall, no leftovers.</p>
       <div class="cta-row">
-        <a class="btn" href="#download">Download the client</a>
-        <a class="btn ghost" href="#tiers">See the tiers</a>
+        <a class="btn" href="#pricing">Get a key</a>
+        <a class="btn ghost" href="hyperfn_client.exe" download>Download the client</a>
       </div>
-      <p class="hero-note">Windows 10 / 11 · 64-bit · runs elevated · cleans up after itself</p>
+      <div class="hero-stats">
+        <div><b>14</b><span>identifiers rewritten</span></div>
+        <div><b>2</b><span>tiers: natural, kernel</span></div>
+        <div><b>3</b><span>hardware rotations per key</span></div>
+      </div>
     </div>
     <div class="readout" aria-label="Live identifier readout">
       <div class="readout-head">
@@ -253,7 +300,6 @@
           <li class="no">SMBIOS / firmware table</li>
           <li class="no">Disk serials in RAM</li>
         </ul>
-        <a class="btn ghost" href="#download">Get a natural key</a>
       </div>
       <div class="tier kernel">
         <h3>Kernel</h3>
@@ -266,7 +312,43 @@
           <li>Live firmware table at 0xF0000</li>
           <li>Driver removed and traces cleaned after the run</li>
         </ul>
-        <a class="btn" href="#download">Get a kernel key</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>Pick a tier. Pick a duration.</h2>
+    <p class="sub">Pay in SOL from any wallet. The moment the payment lands, the order is matched on-chain and your key is minted — bound to your machine, signed, and ready to download.</p>
+    <div class="tier-toggle" id="tierToggle">
+      <button data-tier="0" class="on">Natural</button>
+      <button data-tier="1">Kernel</button>
+    </div>
+    <div class="plans" id="plans"></div>
+    <p class="pay-note">Prices in SOL. Each key is unique, ECDSA-signed, and bound to the fingerprint you enter at checkout. 3 hardware rotations included.</p>
+  </div>
+</section>
+
+<section id="phantom">
+  <div class="wrap">
+    <h2>Paying with Phantom.</h2>
+    <p class="sub">No exchange account needed. Phantom lets you top up SOL with Apple Pay or a card, then pay in one tap.</p>
+    <div class="guide">
+      <div class="gstep">
+        <div class="n">01</div>
+        <h4>Install Phantom</h4>
+        <p>Get the browser extension or the mobile app from <a href="https://phantom.app" target="_blank" rel="noopener">phantom.app</a>. Create a wallet and save the seed phrase somewhere safe.</p>
+      </div>
+      <div class="gstep">
+        <div class="n">02</div>
+        <h4>Top up with Apple Pay</h4>
+        <p>In Phantom tap <b>Buy</b> → choose <b>Apple Pay</b> (or card) → pick SOL → confirm. The SOL lands in your wallet in a minute or two.</p>
+      </div>
+      <div class="gstep">
+        <div class="n">03</div>
+        <h4>Pay the order</h4>
+        <p>Pick a plan, enter your fingerprint, and send the exact amount with the memo shown. The page watches the chain and hands you the key.</p>
       </div>
     </div>
   </div>
@@ -307,13 +389,14 @@
       <a class="btn" href="hyperfn_client.exe" download>Download hyperfn_client.exe</a>
       <a class="btn ghost" href="version.json">version.json</a>
     </div>
-    <p class="hero-note">Keys are sold separately — contact the seller with your machine fingerprint to get one bound to your PC.</p>
+    <p class="pay-note">Your machine fingerprint is shown on the client's license screen — that is the value you enter at checkout.</p>
   </div>
 </section>
 
 <section id="faq">
   <div class="wrap">
     <h2>Questions.</h2>
+    <details><summary>How do I get my key after paying?</summary><p>The checkout panel watches the Solana address for your order memo. As soon as the transaction is confirmed (usually within a few minutes), the key appears in the panel and you can copy it or download license.key.</p></details>
     <details><summary>Does it survive a reboot?</summary><p>Registry identifiers (MachineGuid, ProductId, HwProfileGuid, ComputerName, SusClientId), the MAC override and the volume serial are persistent. SMBIOS and disk serial patches live in RAM and are re-applied each time you run the client.</p></details>
     <details><summary>What happens if I change hardware?</summary><p>The key is bound to a hardware fingerprint. When it no longer matches, the client offers a rotation request (ROT1 token). Send it to the seller and you get a new key — three rotations per key.</p></details>
     <details><summary>Does the kernel tier leave a driver behind?</summary><p>No. The driver is embedded encrypted in the client, dropped under a random name, installed as a random service, and stopped, deleted and removed after the run. Prefetch, temp files and event log entries are cleaned too.</p></details>
@@ -328,32 +411,193 @@
   </div>
 </footer>
 
+<div class="checkout" id="checkout" hidden>
+  <div class="co-panel" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+    <button class="co-close" id="coClose" aria-label="Close">×</button>
+    <div id="coStep1">
+      <div class="co-kicker" id="coKicker">natural · 30 days</div>
+      <h3 class="co-title" id="coTitle">Your machine fingerprint</h3>
+      <p class="co-sub">Open the client, look at the license screen, and type the 8-character fingerprint shown at the bottom. The key will only work on that machine.</p>
+      <div class="co-label">fingerprint</div>
+      <input class="co-input" id="coFp" maxlength="8" placeholder="e.g. 22977bf6" autocomplete="off" spellcheck="false">
+      <div class="co-hint">8 hex characters. Leave empty for an unbound key that works on any machine.</div>
+      <div class="co-err" id="coErr"></div>
+      <div class="co-actions"><button class="btn wide" id="coNext">Continue to payment</button></div>
+    </div>
+    <div id="coStep2" hidden>
+      <div class="co-kicker" id="coKicker2">natural · 30 days</div>
+      <h3 class="co-title">Send the payment</h3>
+      <p class="co-sub">Send exactly this amount of SOL to the address below with the memo. Any wallet works — Phantom is the easiest.</p>
+      <div class="co-box">
+        <div class="co-line"><span class="k">amount</span><span class="v" id="coAmount">—</span></div>
+        <div class="co-line"><span class="k">address</span><span class="v" id="coAddr">—</span></div>
+        <div class="co-line"><span class="k">memo</span><span class="v" id="coMemo">—</span></div>
+        <div class="co-line"><span class="k">order</span><span class="v" id="coOrder">—</span></div>
+      </div>
+      <div class="co-qr"><img id="coQr" alt="payment QR" src=""></div>
+      <div class="co-actions">
+        <a class="btn" id="coPhantom" href="#">Open in Phantom</a>
+        <button class="btn ghost" id="coCopyAddr">Copy address</button>
+      </div>
+      <div class="co-status"><span class="dot"></span><span id="coStatus">waiting for payment…</span></div>
+    </div>
+    <div id="coStep3" hidden>
+      <div class="co-kicker">paid · key minted</div>
+      <h3 class="co-title">Your license key</h3>
+      <p class="co-sub">Paste it into the client's license screen, or download license.key and put it next to hyperfn_client.exe.</p>
+      <div class="co-key" id="coKey">—</div>
+      <div class="co-actions">
+        <button class="btn" id="coCopyKey">Copy key</button>
+        <button class="btn ghost" id="coDownload">Download license.key</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var vals = Array.prototype.slice.call(document.querySelectorAll('.readout .v'));
-  if (reduce || !vals.length) return;
-  var chars = '0123456789ABCDEF';
-  var start = performance.now();
-  var dur = 1400;
-  function tick(now) {
-    var t = Math.min(1, (now - start) / dur);
-    vals.forEach(function (el, i) {
-      var final = el.getAttribute('data-final');
-      var local = Math.max(0, Math.min(1, (t - i * 0.06) / 0.55));
-      if (local >= 1) { el.textContent = final; el.classList.add('hot'); return; }
-      var out = '';
-      for (var k = 0; k < final.length; k++) {
-        var c = final[k];
-        if (c === '-' || c === ':' || c === '{' || c === '}') { out += c; continue; }
-        out += local > 0.75 && Math.random() > 0.5 ? c : chars[(Math.random() * 16) | 0];
-      }
-      el.textContent = out;
-    });
-    if (t < 1) requestAnimationFrame(tick);
-    else vals.forEach(function (el) { el.textContent = el.getAttribute('data-final'); el.classList.add('hot'); });
+  if (!reduce && vals.length) {
+    var chars = '0123456789ABCDEF';
+    var start = performance.now();
+    var dur = 1400;
+    var tick = function (now) {
+      var t = Math.min(1, (now - start) / dur);
+      vals.forEach(function (el, i) {
+        var final = el.getAttribute('data-final');
+        var local = Math.max(0, Math.min(1, (t - i * 0.06) / 0.55));
+        if (local >= 1) { el.textContent = final; el.classList.add('hot'); return; }
+        var out = '';
+        for (var k = 0; k < final.length; k++) {
+          var c = final[k];
+          if (c === '-' || c === ':' || c === '{' || c === '}') { out += c; continue; }
+          out += local > 0.75 && Math.random() > 0.5 ? c : chars[(Math.random() * 16) | 0];
+        }
+        el.textContent = out;
+      });
+      if (t < 1) requestAnimationFrame(tick);
+      else vals.forEach(function (el) { el.textContent = el.getAttribute('data-final'); el.classList.add('hot'); });
+    };
+    requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+
+  // ---- pricing + checkout ----
+  var prices = null;
+  var tier = 0;
+  var plan = null;
+  var order = null;
+  var pollTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function fmtSol(v) { return v.toFixed(2).replace(/0$/, '') + ' SOL'; }
+
+  function renderPlans() {
+    if (!prices) return;
+    var host = $('plans');
+    host.innerHTML = '';
+    prices.plans.filter(function (p) { return p.tier === tier; }).forEach(function (p) {
+      var el = document.createElement('div');
+      el.className = 'plan' + (p.days === 365 ? ' featured' : '');
+      el.innerHTML =
+        (p.days === 365 ? '<span class="badge">best value</span>' : '') +
+        '<div class="dur">' + p.name + '</div>' +
+        '<div class="price">' + fmtSol(p.sol).replace(' SOL', '<small>SOL</small>') + '</div>' +
+        '<div class="fiat">≈ €' + (p.sol * 56).toFixed(0) + ' · one-time</div>' +
+        '<button class="btn' + (p.days === 365 ? '' : ' ghost') + '">Buy ' + p.label + ' · ' + p.name + '</button>';
+      el.querySelector('button').addEventListener('click', function () { openCheckout(p); });
+      host.appendChild(el);
+    });
+  }
+
+  function openCheckout(p) {
+    plan = p;
+    order = null;
+    $('coStep1').hidden = false; $('coStep2').hidden = true; $('coStep3').hidden = true;
+    $('coKicker').textContent = p.label.toLowerCase() + ' · ' + p.name;
+    $('coFp').value = '';
+    $('coErr').textContent = '';
+    $('checkout').hidden = false;
+    setTimeout(function () { $('coFp').focus(); }, 50);
+  }
+
+  function closeCheckout() {
+    $('checkout').hidden = true;
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  function randHex(n) {
+    var a = new Uint8Array(n);
+    crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  function startPayment() {
+    var fp = $('coFp').value.trim().toLowerCase();
+    if (fp && !/^[0-9a-f]{8}$/.test(fp)) { $('coErr').textContent = 'Fingerprint must be 8 hex characters (or empty for unbound).'; return; }
+    var hwid = fp ? fp : '00000000';
+    var id = randHex(4);
+    order = { id: id, tier: plan.tier, days: plan.days, hwid: hwid, sol: plan.sol };
+    var memo = 'HFN:' + id + ':' + plan.tier + ':' + plan.days + ':' + hwid;
+    var addr = prices.address;
+    var uri = 'solana:' + addr + '?amount=' + plan.sol + '&memo=' + encodeURIComponent(memo) + '&label=hyperfn&message=' + encodeURIComponent(plan.label + ' ' + plan.name);
+
+    $('coKicker2').textContent = plan.label.toLowerCase() + ' · ' + plan.name;
+    $('coAmount').textContent = plan.sol + ' SOL';
+    $('coAddr').textContent = addr;
+    $('coMemo').textContent = memo;
+    $('coOrder').textContent = id;
+    $('coPhantom').href = uri;
+    $('coQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&data=' + encodeURIComponent(uri);
+    $('coStatus').textContent = 'waiting for payment… (checked every 5 minutes)';
+    $('coStep1').hidden = true; $('coStep2').hidden = false; $('coStep3').hidden = true;
+
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(pollOrder, 5000);
+    pollOrder();
+  }
+
+  function pollOrder() {
+    if (!order) return;
+    var raw = 'https://raw.githubusercontent.com/Crockstah2702/hyperfn-site/main/keys/' + order.id + '.txt';
+    fetch(raw + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('not yet'); return r.text(); })
+      .then(function (txt) {
+        var key = txt.trim();
+        if (!key || key.indexOf('HFN2-') !== 0) return;
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        $('coKey').textContent = key;
+        $('coStep2').hidden = true; $('coStep3').hidden = false;
+        $('coCopyKey').onclick = function () { navigator.clipboard.writeText(key); $('coCopyKey').textContent = 'Copied'; };
+        $('coDownload').onclick = function () {
+          var blob = new Blob([key], { type: 'text/plain' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'license.key';
+          a.click();
+        };
+      })
+      .catch(function () {});
+  }
+
+  $('coClose').addEventListener('click', closeCheckout);
+  $('checkout').addEventListener('click', function (e) { if (e.target === $('checkout')) closeCheckout(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCheckout(); });
+  $('coNext').addEventListener('click', startPayment);
+  $('coFp').addEventListener('keydown', function (e) { if (e.key === 'Enter') startPayment(); });
+  $('coCopyAddr').addEventListener('click', function () {
+    if (order) navigator.clipboard.writeText(prices.address);
+    $('coCopyAddr').textContent = 'Copied';
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#tierToggle button'), function (b) {
+    b.addEventListener('click', function () {
+      tier = parseInt(b.getAttribute('data-tier'), 10);
+      Array.prototype.forEach.call(document.querySelectorAll('#tierToggle button'), function (x) { x.classList.toggle('on', x === b); });
+      renderPlans();
+    });
+  });
+
+  fetch('prices.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { prices = j; renderPlans(); }).catch(function () {});
 })();
 </script>
 </body>
