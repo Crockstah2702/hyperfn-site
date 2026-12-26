@@ -1,0 +1,35 @@
+name: fulfill
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fulfill
+  cancel-in-progress: false
+
+jobs:
+  fulfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: poll solana and mint keys
+        env:
+          SELLER_PRIVATE_KEY: ${{ secrets.SELLER_PRIVATE_KEY }}
+        run: node scripts/fulfill.mjs
+      - name: commit keys
+        run: |
+          git config user.name "hyperfn-bot"
+          git config user.email "hyperfn-bot@users.noreply.github.com"
+          git add keys
+          if ! git diff --cached --quiet; then
+            git commit -m "fulfill orders"
+            git push
+          fi

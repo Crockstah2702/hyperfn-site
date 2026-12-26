@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const ADDRESS = process.env.SELLER_ADDRESS || '5rHpT6Q7ZgjSVH8hBswfHTL5EhrtEgAfuUAnk23mF3Hu';
+const ADDRESS = process.env.SELLER_ADDRESS || 'vftfdboby1rfa6uJYcdJBCbAftc25FupHugR95KVMmh';
 const RPC = process.env.SOLANA_RPC || 'https://api.mainnet-beta.solana.com';
 const MEMO_V2 = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
 const MEMO_V1 = 'Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo';
