@@ -1,11 +1,53 @@
 {
   "address": "vftfdboby1rfa6uJYcdJBCbAftc25FupHugR95KVMmh",
   "plans": [
-    { "id": "natural-30",  "tier": 0, "days": 30,  "sol": 0.09, "label": "Natural", "name": "30 days" },
-    { "id": "natural-90",  "tier": 0, "days": 90,  "sol": 0.22, "label": "Natural", "name": "90 days" },
-    { "id": "natural-365", "tier": 0, "days": 365, "sol": 0.62, "label": "Natural", "name": "1 year" },
-    { "id": "kernel-30",   "tier": 1, "days": 30,  "sol": 0.18, "label": "Kernel",  "name": "30 days" },
-    { "id": "kernel-90",   "tier": 1, "days": 90,  "sol": 0.45, "label": "Kernel",  "name": "90 days" },
-    { "id": "kernel-365",  "tier": 1, "days": 365, "sol": 1.25, "label": "Kernel",  "name": "1 year" }
+    {
+      "id": "natural-30",
+      "tier": 0,
+      "days": 30,
+      "sol": 0.45,
+      "label": "Natural",
+      "name": "30 days"
+    },
+    {
+      "id": "natural-90",
+      "tier": 0,
+      "days": 90,
+      "sol": 1.2,
+      "label": "Natural",
+      "name": "90 days"
+    },
+    {
+      "id": "natural-365",
+      "tier": 0,
+      "days": 365,
+      "sol": 3.5,
+      "label": "Natural",
+      "name": "1 year"
+    },
+    {
+      "id": "kernel-30",
+      "tier": 1,
+      "days": 30,
+      "sol": 0.9,
+      "label": "Kernel",
+      "name": "30 days"
+    },
+    {
+      "id": "kernel-90",
+      "tier": 1,
+      "days": 90,
+      "sol": 2.4,
+      "label": "Kernel",
+      "name": "90 days"
+    },
+    {
+      "id": "kernel-365",
+      "tier": 1,
+      "days": 365,
+      "sol": 7.0,
+      "label": "Kernel",
+      "name": "1 year"
+    }
   ]
 }
