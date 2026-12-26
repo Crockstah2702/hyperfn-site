@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hyperfn — your hardware, rewritten</title>
+<meta name="description" content="hyperfn rewrites every hardware identifier Windows exposes — SMBIOS, disk serials, volume serial, MAC, registry IDs — from one signed license key.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0B0E13;
+    --panel: #121821;
+    --panel2: #19212C;
+    --line: #242E3C;
+    --text: #E9EEF4;
+    --muted: #7B8999;
+    --dim: #4A5766;
+    --ember: #FF7A1A;
+    --ember2: #FFB347;
+    --ok: #3DDC97;
+    --display: 'Archivo', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--display);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* nav */
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 14, 19, 0.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-in { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .wordmark { font-weight: 800; font-size: 22px; letter-spacing: -0.03em; text-decoration: none; }
+  .wordmark span { color: var(--ember); }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 15px; font-weight: 500; }
+  .nav-links a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 46px; padding: 0 22px; border-radius: 10px;
+    font-weight: 700; font-size: 15px; text-decoration: none;
+    background: linear-gradient(90deg, var(--ember), var(--ember2));
+    color: #1A0E04; border: 0; cursor: pointer;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn.ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--line);
+  }
+  .btn.ghost:hover { border-color: var(--ember); }
+  .btn.small { height: 38px; padding: 0 16px; font-size: 14px; }
+
+  /* hero */
+  header.hero { padding: 96px 0 72px; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+  h1 {
+    font-size: clamp(44px, 6.2vw, 76px);
+    line-height: 0.98; letter-spacing: -0.035em;
+    font-weight: 800; margin: 0 0 24px;
+  }
+  h1 em { font-style: normal; color: var(--ember); }
+  .lede { font-size: 19px; color: var(--muted); max-width: 46ch; margin: 0 0 34px; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-note { margin-top: 22px; font-size: 13px; color: var(--dim); }
+
+  /* readout */
+  .readout {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  }
+  .readout-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .readout-title { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .pill {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    color: var(--ok); border: 1px solid rgba(61,220,151,.35);
+    background: rgba(61,220,151,.08); border-radius: 999px; padding: 3px 10px;
+  }
+  .row {
+    display: grid; grid-template-columns: 118px 1fr; gap: 12px;
+    padding: 9px 0; border-top: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .row:first-of-type { border-top: 0; }
+  .row .k { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .row .v { font-family: var(--mono); font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .v.hot { color: var(--ember2); }
+
+  /* sections */
+  section { padding: 84px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 16px; font-weight: 800; }
+  .sub { color: var(--muted); max-width: 58ch; margin: 0 0 40px; font-size: 18px; }
+
+  /* identifier table */
+  .ids { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; }
+  .id-row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .id-row .name { font-weight: 600; font-size: 15px; }
+  .id-row .how { color: var(--muted); font-size: 13px; text-align: right; font-family: var(--mono); }
+
+  /* tiers */
+  .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .tier { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 30px; }
+  .tier.kernel { border-color: rgba(255,122,26,.45); background: linear-gradient(180deg, rgba(255,122,26,.07), var(--panel) 40%); }
+  .tier h3 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .tier .tag { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+  .tier.kernel .tag { color: var(--ember2); }
+  .tier ul { list-style: none; padding: 0; margin: 0 0 22px; }
+  .tier li { padding: 9px 0 9px 26px; position: relative; border-top: 1px solid var(--line); font-size: 15px; }
+  .tier li:first-child { border-top: 0; }
+  .tier li::before { content: ''; position: absolute; left: 2px; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .tier li.no { color: var(--dim); }
+  .tier li.no::before { background: var(--dim); }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; counter-reset: step; }
+  .step { border-top: 2px solid var(--line); padding-top: 18px; }
+  .step .n { font-family: var(--mono); font-size: 13px; color: var(--ember); font-weight: 600; }
+  .step h4 { margin: 8px 0 6px; font-size: 18px; letter-spacing: -0.01em; }
+  .step p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  /* license */
+  .license-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .license-grid p { color: var(--muted); }
+  .keybox {
+    font-family: var(--mono); font-size: 13px; color: var(--ember2);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; word-break: break-all; line-height: 1.7;
+  }
+
+  /* faq */
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--ember); font-family: var(--mono); }
+  details[open] summary::after { content: '–'; }
+  details p { color: var(--muted); margin: 12px 0 0; max-width: 70ch; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--dim); font-size: 13px; }
+  .foot-in { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .tiers, .license-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .ids { grid-template-columns: 1fr; }
+    .nav-links a:not(.btn) { display: none; }
+    header.hero { padding: 56px 0 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="wordmark" href="#top">hyper<span>fn</span></a>
+    <div class="nav-links">
+      <a href="#rewrites">What it rewrites</a>
+      <a href="#tiers">Tiers</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn small" href="#download">Download</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Your hardware,<br><em>rewritten.</em></h1>
+      <p class="lede">hyperfn replaces every identifier Windows hands out — firmware table, disk serials, volume serial, MAC, registry IDs — from one signed key. No reinstall, no leftovers.</p>
+      <div class="cta-row">
+        <a class="btn" href="#download">Download the client</a>
+        <a class="btn ghost" href="#tiers">See the tiers</a>
+      </div>
+      <p class="hero-note">Windows 10 / 11 · 64-bit · runs elevated · cleans up after itself</p>
+    </div>
+    <div class="readout" aria-label="Live identifier readout">
+      <div class="readout-head">
+        <span class="readout-title">identifier readout</span>
+        <span class="pill">spoofed</span>
+      </div>
+      <div class="row"><span class="k">SMBIOS UUID</span><span class="v" data-final="487e238a-59f4-4100-838e-1bec6f455f09">487e238a-59f4-4100-838e-1bec6f455f09</span></div>
+      <div class="row"><span class="k">BIOS serial</span><span class="v" data-final="IMIPVU9SP6ABMA49XWLGWU">IMIPVU9SP6ABMA49XWLGWU</span></div>
+      <div class="row"><span class="k">Baseboard</span><span class="v" data-final="UG30TIVAXS">UG30TIVAXS</span></div>
+      <div class="row"><span class="k">Processor ID</span><span class="v" data-final="E382B7350104CAF1">E382B7350104CAF1</span></div>
+      <div class="row"><span class="k">Disk serial</span><span class="v" data-final="T0G74X57KFJSZB9I1BNT">T0G74X57KFJSZB9I1BNT</span></div>
+      <div class="row"><span class="k">Volume serial</span><span class="v" data-final="2B0C8E15">2B0C8E15</span></div>
+      <div class="row"><span class="k">MAC address</span><span class="v" data-final="AA:74:44:4C:4D:74">AA:74:44:4C:4D:74</span></div>
+      <div class="row"><span class="k">MachineGuid</span><span class="v" data-final="E22118AF-4018-0462-0AF4-F18D3CB64D63">E22118AF-4018-0462-0AF4-F18D3CB64D63</span></div>
+      <div class="row"><span class="k">HwProfileGuid</span><span class="v" data-final="{48BFB4F3-D8A0-B8DC-DDF3-B16EFE863535}">{48BFB4F3-D8A0-B8DC-DDF3-B16EFE863535}</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="rewrites">
+  <div class="wrap">
+    <h2>Everything a HWID check can read.</h2>
+    <p class="sub">Not just the UUID. The firmware table, every disk, the volume serial, the adapter, and the registry IDs — patched in place and verified before the client reports done.</p>
+    <div class="ids">
+      <div class="id-row"><span class="name">SMBIOS system UUID</span><span class="how">firmware table + RAM copies</span></div>
+      <div class="id-row"><span class="name">BIOS serial number</span><span class="how">SMBIOS type 1</span></div>
+      <div class="id-row"><span class="name">Baseboard serial</span><span class="how">SMBIOS type 2</span></div>
+      <div class="id-row"><span class="name">Chassis serial</span><span class="how">SMBIOS type 3</span></div>
+      <div class="id-row"><span class="name">Processor ID</span><span class="how">SMBIOS type 4</span></div>
+      <div class="id-row"><span class="name">Disk serials — all drives</span><span class="how">WMI + RAM copies</span></div>
+      <div class="id-row"><span class="name">SMBIOS disk serials</span><span class="how">SMBIOS type 17</span></div>
+      <div class="id-row"><span class="name">Volume serial</span><span class="how">NTFS boot sector</span></div>
+      <div class="id-row"><span class="name">MAC address</span><span class="how">NDIS NetworkAddress</span></div>
+      <div class="id-row"><span class="name">MachineGuid</span><span class="how">registry</span></div>
+      <div class="id-row"><span class="name">ProductId</span><span class="how">registry</span></div>
+      <div class="id-row"><span class="name">HwProfileGuid</span><span class="how">registry</span></div>
+      <div class="id-row"><span class="name">ComputerName</span><span class="how">registry</span></div>
+      <div class="id-row"><span class="name">SusClientId</span><span class="how">Windows Update</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="tiers">
+  <div class="wrap">
+    <h2>Two tiers, one client.</h2>
+    <p class="sub">The key decides what the client does. Natural never touches a driver. Kernel installs its driver automatically, uses it, and removes every trace when it is done.</p>
+    <div class="tiers">
+      <div class="tier">
+        <h3>Natural</h3>
+        <div class="tag">no driver · registry level</div>
+        <ul>
+          <li>MachineGuid, ProductId, HwProfileGuid</li>
+          <li>ComputerName, SusClientId</li>
+          <li>MAC address via adapter registry</li>
+          <li>Volume serial (boot sector)</li>
+          <li class="no">SMBIOS / firmware table</li>
+          <li class="no">Disk serials in RAM</li>
+        </ul>
+        <a class="btn ghost" href="#download">Get a natural key</a>
+      </div>
+      <div class="tier kernel">
+        <h3>Kernel</h3>
+        <div class="tag">driver auto-installed · full rewrite</div>
+        <ul>
+          <li>Everything in Natural</li>
+          <li>SMBIOS UUID, BIOS / board / chassis serials</li>
+          <li>Processor ID, SMBIOS disk serials</li>
+          <li>All disk serials across RAM copies</li>
+          <li>Live firmware table at 0xF0000</li>
+          <li>Driver removed and traces cleaned after the run</li>
+        </ul>
+        <a class="btn" href="#download">Get a kernel key</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Four steps, then it is done.</h2>
+    <p class="sub">The client does the work. You paste the key and press Spoof.</p>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><h4>Activate</h4><p>Paste your HFN2 key. It is verified offline against the embedded public key and bound to this machine's fingerprint.</p></div>
+      <div class="step"><div class="n">02</div><h4>Analyze</h4><p>The client reads your hardware, measures the scan, and gives you an honest time estimate.</p></div>
+      <div class="step"><div class="n">03</div><h4>Spoof</h4><p>Kernel tier installs its driver under a random name, patches every identifier, and verifies each one. A small snake game opens while you wait.</p></div>
+      <div class="step"><div class="n">04</div><h4>Clean</h4><p>Services are stopped and deleted, driver files removed, prefetch and event log traces cleared. Nothing stays behind.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="license">
+  <div class="wrap license-grid">
+    <div>
+      <h2>Keys that cannot be forged.</h2>
+      <p>Every key is an ECDSA P-256 signature over a 16-byte payload: tier, expiry, serial, hardware hash, rotations left. The private key never leaves the seller. A tampered key fails the signature check — and a patched client fails its own self-test.</p>
+      <p>Bought a new PC? Each key carries three hardware rotations. Request one from the client, send the ROT1 token to the seller, and get a fresh key bound to the new machine.</p>
+    </div>
+    <div>
+      <div class="keybox">HFN2-JBDAEAKB-ATIQOAAA-AAAAGAAA-ACSQNRUS-67GGT5LB-3NALJVSQ-2YNURM24-SF4BPFT5-NVMYLGOF-2JTHHHXB-IIPYGRUA-Y3323H3G-FED2V2FV-B76B4EN4-HZQBW6LR-5E435X2X</div>
+      <p style="font-size:13px;color:var(--dim);margin-top:12px">Example key format — tier, expiry, serial, hardware hash and rotations are inside the signature.</p>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Get the client.</h2>
+    <p class="sub">One executable. It asks for elevation, loads your saved key, and checks for updates on launch.</p>
+    <div class="cta-row">
+      <a class="btn" href="hyperfn_client.exe" download>Download hyperfn_client.exe</a>
+      <a class="btn ghost" href="version.json">version.json</a>
+    </div>
+    <p class="hero-note">Keys are sold separately — contact the seller with your machine fingerprint to get one bound to your PC.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions.</h2>
+    <details><summary>Does it survive a reboot?</summary><p>Registry identifiers (MachineGuid, ProductId, HwProfileGuid, ComputerName, SusClientId), the MAC override and the volume serial are persistent. SMBIOS and disk serial patches live in RAM and are re-applied each time you run the client.</p></details>
+    <details><summary>What happens if I change hardware?</summary><p>The key is bound to a hardware fingerprint. When it no longer matches, the client offers a rotation request (ROT1 token). Send it to the seller and you get a new key — three rotations per key.</p></details>
+    <details><summary>Does the kernel tier leave a driver behind?</summary><p>No. The driver is embedded encrypted in the client, dropped under a random name, installed as a random service, and stopped, deleted and removed after the run. Prefetch, temp files and event log entries are cleaned too.</p></details>
+    <details><summary>What if someone patches the client?</summary><p>The client runs a license self-test and debugger checks on start and before every spoof. A patched build fails the self-test and poisons the machine's identifiers instead of spoofing them.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>hyperfn — hardware identity tool</span>
+    <span>use on hardware you own</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var vals = Array.prototype.slice.call(document.querySelectorAll('.readout .v'));
+  if (reduce || !vals.length) return;
+  var chars = '0123456789ABCDEF';
+  var start = performance.now();
+  var dur = 1400;
+  function tick(now) {
+    var t = Math.min(1, (now - start) / dur);
+    vals.forEach(function (el, i) {
+      var final = el.getAttribute('data-final');
+      var local = Math.max(0, Math.min(1, (t - i * 0.06) / 0.55));
+      if (local >= 1) { el.textContent = final; el.classList.add('hot'); return; }
+      var out = '';
+      for (var k = 0; k < final.length; k++) {
+        var c = final[k];
+        if (c === '-' || c === ':' || c === '{' || c === '}') { out += c; continue; }
+        out += local > 0.75 && Math.random() > 0.5 ? c : chars[(Math.random() * 16) | 0];
+      }
+      el.textContent = out;
+    });
+    if (t < 1) requestAnimationFrame(tick);
+    else vals.forEach(function (el) { el.textContent = el.getAttribute('data-final'); el.classList.add('hot'); });
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
